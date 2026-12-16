@@ -3,21 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ONDA ANDAR — LOGO GENERATOR™</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>ONDA ANDAR — ГЕНЕРАТОР ЛОГОТИПОВ™</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-container">
     <header class="app-header">
-      <div class="brand-tag">SYSTEM // LOGO GENERATOR <span>TM</span></div>
+      <div class="brand-tag">СИСТЕМА // ГЕНЕРАТОР ЛОГОТИПОВ <span>TM</span></div>
       <h1>ONDA STYLE MAKER</h1>
     </header>
 
     <main class="workspace">
-      <!-- Левая колонка: 3 основных пункта -->
       <section class="controls-panel">
         <div class="control-group">
           <label for="bgText">
@@ -48,23 +44,30 @@
         </div>
 
         <div class="control-group">
-          <label for="customImage">
+          <label>
             <span class="step-num">03</span> СИЛУЭТ В ЦЕНТРЕ <span class="optional">(НЕОБЯЗАТЕЛЬНО)</span>
           </label>
+
+          <div class="preset-pills" id="presetPills">
+            <button type="button" class="preset-btn active" data-preset="none">БЕЗ СИЛУЭТА</button>
+            <button type="button" class="preset-btn" data-preset="skull">ЧЕРЕП ONDA</button>
+            <button type="button" class="preset-btn" data-preset="insect">КУЗНЕЧИК</button>
+          </div>
+
           <div class="file-upload-wrapper">
             <input type="file" id="customImage" accept="image/png, image/webp, image/svg+xml">
             <div class="file-custom-btn" id="fileLabel">
-              ВЫБРАТЬ PNG НА ПРОЗРАЧНОМ ФОНЕ
+              ЗАГРУЗИТЬ СВОЙ PNG НА ПРОЗРАЧНОМ ФОНЕ
             </div>
-            <button type="button" id="resetImageBtn" class="reset-btn" title="Вернуть стандартный силуэт" hidden>
+            <button type="button" id="resetImageBtn" class="reset-btn" title="Убрать свой файл" hidden>
               СБРОС
             </button>
           </div>
-          <p class="hint">Цвета из картинки удалятся автоматически — она станет силуэтом нужного оттенка.</p>
+          <p class="hint">По умолчанию центр пустой. Можешь выбрать готовый силуэт или загрузить свой PNG.</p>
         </div>
 
         <button type="button" id="openModalBtn" class="advanced-trigger-btn">
-          <span>ДОП. НАСТРОЙКИ (ШИРИНА И ОТТЕНОК)</span>
+          <span>ДОП. НАСТРОЙКИ (ЖИРНОСТЬ, ШИРИНА, ОТТЕНОК)</span>
           <span class="trigger-icon">⚙</span>
         </button>
 
@@ -73,9 +76,9 @@
         <div class="export-block">
           <label for="qualitySelect">КАЧЕСТВО ЭКСПОРТА (PNG)</label>
           <select id="qualitySelect">
-            <option value="500">Низкое (500×500 px)</option>
-            <option value="1000" selected>Среднее (1000×1000 px)</option>
-            <option value="2000">Высокое (2000×2000 px)</option>
+            <option value="500">Низкое (500×500 пикс.)</option>
+            <option value="1000" selected>Среднее (1000×1000 пикс.)</option>
+            <option value="2000">Высокое (2000×2000 пикс.)</option>
           </select>
 
           <button type="button" id="downloadBtn" class="download-btn">
@@ -84,35 +87,63 @@
         </div>
       </section>
 
-      <!-- Правая колонка: живое превью -->
       <section class="preview-panel">
         <div class="preview-frame">
           <canvas id="logoCanvas" width="1000" height="1000"></canvas>
         </div>
-        <div class="preview-caption">LIVE PREVIEW // 1:1 RATIO</div>
+        <div class="preview-caption">ПРЕДПРОСМОТР // ФОРМАТ 1:1</div>
       </section>
     </main>
+
+    <footer class="app-footer">
+      <div class="footer-info">
+        <p class="footer-line">Исходный код открыт на ГитХаб. Сайт не имеет ничего общего с исполнителем Onda Andar.</p>
+        <div class="footer-contact">
+          <span>Почта разработчика:</span>
+          <button type="button" id="copyEmailBtn" class="email-copy-btn" data-email="ivan@ivanov.com" title="Нажмите, чтобы скопировать почту">
+            <span id="emailText">ivan@ivanov.com</span>
+            <span class="copy-badge" id="copyBadge">КОПИРОВАТЬ</span>
+          </button>
+        </div>
+      </div>
+
+      <a href="https://github.com/plumhez/generator" target="_blank" rel="noopener noreferrer" class="github-badge" aria-label="Открыть проект на ГитХаб">
+        <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 0.3C5.37 0.3 0 5.67 0 12.3c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.05-.02-2.06-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.22.7.82.58A12.01 12.01 0 0 0 24 12.3C24 5.67 18.63 0.3 12 0.3z"/>
+        </svg>
+        <div class="github-badge-text">
+          <span class="github-sub">ОТКРЫТЬ КОД НА</span>
+          <span class="github-main">GitHub</span>
+        </div>
+      </a>
+    </footer>
   </div>
 
-  <!-- Всплывающее меню дополнительных настроек -->
   <div class="modal-backdrop" id="advancedModal" hidden>
     <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
         <div>
-          <div class="brand-tag">FINE TUNING</div>
+          <div class="brand-tag">ТОНКАЯ НАСТРОЙКА</div>
           <h2 id="modalTitle">ДОП. НАСТРОЙКИ</h2>
         </div>
         <button type="button" id="closeModalBtn" class="close-modal-btn" aria-label="Закрыть">✕</button>
       </div>
 
       <div class="modal-body">
-        <!-- Блок ширины текста -->
         <div class="modal-section">
-          <div class="section-title">ШИРИНА ТЕКСТА (СЖАТИЕ / РАСТЯЖЕНИЕ)</div>
+          <div class="section-title">ЖИРНОСТЬ И ШИРИНА ТЕКСТА</div>
 
           <div class="slider-row">
             <div class="slider-top">
-              <span>Текст на фоне</span>
+              <span>Жирность (насыщенность букв)</span>
+              <span class="val-badge" id="fontBoldVal">100%</span>
+            </div>
+            <input type="range" id="fontBoldSlider" min="100" max="240" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Ширина текста на фоне</span>
               <span class="val-badge" id="bgWidthVal">100%</span>
             </div>
             <input type="range" id="bgWidthSlider" min="60" max="135" value="100">
@@ -120,7 +151,7 @@
 
           <div class="slider-row">
             <div class="slider-top">
-              <span>Текст снизу</span>
+              <span>Ширина текста снизу</span>
               <span class="val-badge" id="bottomWidthVal">100%</span>
             </div>
             <input type="range" id="bottomWidthSlider" min="50" max="130" value="100">
@@ -128,7 +159,7 @@
 
           <div class="slider-row">
             <div class="slider-top">
-              <span>Значок TM в углу</span>
+              <span>Ширина значка TM в углу</span>
               <span class="val-badge" id="tmWidthVal">90%</span>
             </div>
             <input type="range" id="tmWidthSlider" min="55" max="130" value="90">
@@ -142,7 +173,6 @@
 
         <div class="divider"></div>
 
-        <!-- Блок оттенков -->
         <div class="modal-section">
           <div class="section-title">ОТТЕНКИ</div>
 
