@@ -17,7 +17,7 @@
     </header>
 
     <main class="workspace">
-      <!-- Левая колонка: настройки -->
+      <!-- Левая колонка: 3 основных пункта -->
       <section class="controls-panel">
         <div class="control-group">
           <label for="bgText">
@@ -57,11 +57,16 @@
               ВЫБРАТЬ PNG НА ПРОЗРАЧНОМ ФОНЕ
             </div>
             <button type="button" id="resetImageBtn" class="reset-btn" title="Вернуть стандартный силуэт" hidden>
-              СБРОСИТЬ
+              СБРОС
             </button>
           </div>
-          <p class="hint">Цвета из картинки удалятся автоматически — она станет чисто белой.</p>
+          <p class="hint">Цвета из картинки удалятся автоматически — она станет силуэтом нужного оттенка.</p>
         </div>
+
+        <button type="button" id="openModalBtn" class="advanced-trigger-btn">
+          <span>ДОП. НАСТРОЙКИ (ШИРИНА И ОТТЕНОК)</span>
+          <span class="trigger-icon">⚙</span>
+        </button>
 
         <div class="divider"></div>
 
@@ -87,6 +92,93 @@
         <div class="preview-caption">LIVE PREVIEW // 1:1 RATIO</div>
       </section>
     </main>
+  </div>
+
+  <!-- Всплывающее меню дополнительных настроек -->
+  <div class="modal-backdrop" id="advancedModal" hidden>
+    <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="brand-tag">FINE TUNING</div>
+          <h2 id="modalTitle">ДОП. НАСТРОЙКИ</h2>
+        </div>
+        <button type="button" id="closeModalBtn" class="close-modal-btn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Блок ширины текста -->
+        <div class="modal-section">
+          <div class="section-title">ШИРИНА ТЕКСТА (СЖАТИЕ / РАСТЯЖЕНИЕ)</div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Текст на фоне</span>
+              <span class="val-badge" id="bgWidthVal">100%</span>
+            </div>
+            <input type="range" id="bgWidthSlider" min="60" max="135" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Текст снизу</span>
+              <span class="val-badge" id="bottomWidthVal">100%</span>
+            </div>
+            <input type="range" id="bottomWidthSlider" min="50" max="130" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Значок TM в углу</span>
+              <span class="val-badge" id="tmWidthVal">90%</span>
+            </div>
+            <input type="range" id="tmWidthSlider" min="55" max="130" value="90">
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="showTmCheckbox" checked>
+            <span>Показывать значок TM</span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Блок оттенков -->
+        <div class="modal-section">
+          <div class="section-title">ОТТЕНКИ</div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <span>Яркость серого текста на фоне</span>
+              <span class="val-badge" id="bgShadeVal">28%</span>
+            </div>
+            <input type="range" id="bgShadeSlider" min="12" max="58" value="28">
+          </div>
+
+          <div class="color-picker-block">
+            <div class="slider-top">
+              <span>Оттенок логотипа и нижнего текста</span>
+              <span class="val-badge" id="fgColorHex">#FFFFFF</span>
+            </div>
+            <div class="swatches-row">
+              <button type="button" class="swatch active" data-color="#FFFFFF" style="background:#FFFFFF;" title="Чистый белый"></button>
+              <button type="button" class="swatch" data-color="#DCDAD5" style="background:#DCDAD5;" title="Винтажный молочный"></button>
+              <button type="button" class="swatch" data-color="#9A9A9A" style="background:#9A9A9A;" title="Светло-серый"></button>
+              <button type="button" class="swatch" data-color="#E62E2E" style="background:#E62E2E;" title="Красный дроп"></button>
+              <button type="button" class="swatch" data-color="#C8FF00" style="background:#C8FF00;" title="Кислотный"></button>
+              <label class="custom-color-label" title="Свой оттенок">
+                <span>+</span>
+                <input type="color" id="fgColorPicker" value="#FFFFFF">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="resetAdvancedBtn" class="secondary-modal-btn">СБРОСИТЬ ВСЁ</button>
+        <button type="button" id="doneModalBtn" class="primary-modal-btn">ГОТОВО</button>
+      </div>
+    </div>
   </div>
 
   <script src="script.js"></script>
