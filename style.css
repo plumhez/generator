@@ -120,6 +120,37 @@ select:focus {
   background-color: #151515;
 }
 
+.preset-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.preset-btn {
+  background-color: #111111;
+  border: 1px solid #222222;
+  border-radius: 10px;
+  color: #8f8f8f;
+  padding: 10px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.preset-btn:hover {
+  border-color: #4a4a4a;
+  color: #ffffff;
+}
+
+.preset-btn.active {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+
 .file-upload-wrapper {
   display: flex;
   gap: 8px;
@@ -142,7 +173,7 @@ input[type="file"] {
   border-radius: 12px;
   color: #cccccc;
   padding: 13px 16px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   text-align: center;
   letter-spacing: 0.5px;
@@ -191,7 +222,7 @@ input[type="file"] {
   padding: 13px 16px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -281,7 +312,6 @@ select {
   width: 100%;
   height: 100%;
   display: block;
-  border-radius: 6px;
 }
 
 .preview-caption {
@@ -291,6 +321,124 @@ select {
   font-weight: 600;
 }
 
+/* Футер сайта */
+.app-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #222222;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-line {
+  font-size: 12px;
+  color: #757575;
+  line-height: 1.5;
+}
+
+.footer-contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #8f8f8f;
+  flex-wrap: wrap;
+}
+
+.email-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #111111;
+  border: 1px solid #242424;
+  border-radius: 999px;
+  padding: 5px 12px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.email-copy-btn:hover {
+  border-color: #ffffff;
+  background-color: #181818;
+}
+
+.copy-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #757575;
+  background-color: #1a1a1a;
+  padding: 2px 6px;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+
+.email-copy-btn.copied .copy-badge {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* Бейдж GitHub в стиле скриншота */
+.github-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #000000;
+  border: 2px solid #757575;
+  border-radius: 14px;
+  padding: 8px 18px 8px 12px;
+  color: #ffffff;
+  text-decoration: none;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.github-badge:hover {
+  border-color: #ffffff;
+  background-color: #111111;
+  transform: translateY(-1px);
+}
+
+.github-icon {
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.github-badge-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.github-sub {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #cccccc;
+}
+
+.github-main {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: #ffffff;
+}
+
+/* Модальное окно */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -320,6 +468,8 @@ select {
   flex-direction: column;
   gap: 18px;
   animation: slideUp 0.2s ease;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .modal-header {
@@ -366,7 +516,7 @@ select {
 .modal-section {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 12px;
 }
 
 .section-title {
@@ -577,5 +727,10 @@ input[type="range"]::-moz-range-thumb {
 
   .app-container {
     padding: 20px;
+  }
+
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
