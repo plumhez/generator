@@ -47,6 +47,15 @@ const defaultState = {
 let state = { ...defaultState };
 let rawCustomImg = null;
 
+// Загружаем настоящий файл onda.png из корневой папки сайта
+const ondaSkullImg = new Image();
+ondaSkullImg.onload = () => {
+  if (state.preset === 'skull' && !rawCustomImg) {
+    renderLogo(canvas, 1000);
+  }
+};
+ondaSkullImg.src = 'onda.png';
+
 function createInsectCanvas() {
   const c = document.createElement('canvas');
   c.width = 500;
@@ -130,104 +139,7 @@ function createInsectCanvas() {
   return c;
 }
 
-function createOndaSkullCanvas() {
-  const c = document.createElement('canvas');
-  c.width = 500;
-  c.height = 420;
-  const g = c.getContext('2d');
-
-  g.strokeStyle = '#FFFFFF';
-  g.fillStyle = '#FFFFFF';
-  g.lineCap = 'round';
-
-  const bones = [
-    { x1: 95, y1: 88, x2: 405, y2: 332 },
-    { x1: 405, y1: 88, x2: 95, y2: 332 }
-  ];
-
-  bones.forEach((b) => {
-    g.lineWidth = 34;
-    g.beginPath();
-    g.moveTo(b.x1, b.y1);
-    g.lineTo(b.x2, b.y2);
-    g.stroke();
-
-    const angle = Math.atan2(b.y2 - b.y1, b.x2 - b.x1);
-    const perp = angle + Math.PI / 2;
-    const knobOffset = 15;
-    const knobRadius = 21;
-
-    [
-      { x: b.x1, y: b.y1 },
-      { x: b.x2, y: b.y2 }
-    ].forEach((end) => {
-      g.beginPath();
-      g.arc(
-        end.x + Math.cos(perp) * knobOffset,
-        end.y + Math.sin(perp) * knobOffset,
-        knobRadius,
-        0,
-        Math.PI * 2
-      );
-      g.fill();
-
-      g.beginPath();
-      g.arc(
-        end.x - Math.cos(perp) * knobOffset,
-        end.y - Math.sin(perp) * knobOffset,
-        knobRadius,
-        0,
-        Math.PI * 2
-      );
-      g.fill();
-    });
-  });
-
-  g.fillStyle = '#FFFFFF';
-  g.beginPath();
-  g.moveTo(250, 56);
-  g.bezierCurveTo(328, 56, 352, 118, 344, 188);
-  g.bezierCurveTo(338, 232, 316, 260, 312, 298);
-  g.bezierCurveTo(308, 336, 286, 358, 250, 358);
-  g.bezierCurveTo(214, 358, 192, 336, 188, 298);
-  g.bezierCurveTo(184, 260, 162, 232, 156, 188);
-  g.bezierCurveTo(148, 118, 172, 56, 250, 56);
-  g.closePath();
-  g.fill();
-
-  g.globalCompositeOperation = 'destination-out';
-  g.fillStyle = '#000000';
-
-  g.save();
-  g.translate(212, 196);
-  g.rotate((-12 * Math.PI) / 180);
-  g.beginPath();
-  g.ellipse(0, 0, 26, 32, 0, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-
-  g.save();
-  g.translate(288, 196);
-  g.rotate((12 * Math.PI) / 180);
-  g.beginPath();
-  g.ellipse(0, 0, 26, 32, 0, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-
-  g.beginPath();
-  g.ellipse(242, 258, 5.5, 13, 0.1, 0, Math.PI * 2);
-  g.fill();
-
-  g.beginPath();
-  g.ellipse(258, 258, 5.5, 13, -0.1, 0, Math.PI * 2);
-  g.fill();
-
-  g.globalCompositeOperation = 'source-over';
-  return c;
-}
-
 const insectCanvas = createInsectCanvas();
-const skullCanvas = createOndaSkullCanvas();
 
 function hexToRgb(hex) {
   const cleanHex = hex.replace('#', '');
@@ -334,8 +246,8 @@ function renderLogo(targetCanvas, size) {
   let baseImg = null;
   if (rawCustomImg) {
     baseImg = rawCustomImg;
-  } else if (state.preset === 'skull') {
-    baseImg = skullCanvas;
+  } else if (state.preset === 'skull' && ondaSkullImg.complete && ondaSkullImg.naturalWidth > 0) {
+    baseImg = ondaSkullImg;
   } else if (state.preset === 'insect') {
     baseImg = insectCanvas;
   }
