@@ -20,7 +20,7 @@ body {
   max-width: 960px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .app-container {
@@ -331,13 +331,13 @@ select {
 /* Центрированный футер за пределами рамки редактора */
 .external-footer {
   width: 100%;
-  padding: 8px 12px 4px 12px;
+  padding: 10px 12px 4px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .footer-info {
@@ -348,8 +348,9 @@ select {
 }
 
 .footer-line {
-  font-size: 11px;
-  color: #5a5a5a;
+  font-size: 12px;
+  font-weight: 700;
+  color: #888888;
   line-height: 1.5;
 }
 
@@ -358,47 +359,49 @@ select {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 11px;
-  color: #5a5a5a;
+  font-size: 12px;
+  font-weight: 700;
+  color: #888888;
 }
 
-.tg-link-btn {
+.tg-link-btn,
+.tg-link-btn:visited {
   display: inline-flex;
   align-items: center;
-  background-color: #0c0c0c;
-  border: 1px solid #1e1e1e;
+  background-color: #111111;
+  border: 1px solid #262626;
   border-radius: 999px;
-  padding: 3px 11px;
-  color: #8c8c8c;
-  font-size: 11px;
-  font-weight: 600;
+  padding: 4px 12px;
+  color: #9e9e9e;
+  font-size: 12px;
+  font-weight: 700;
   text-decoration: none;
   transition: all 0.15s ease;
 }
 
 .tg-link-btn:hover {
-  border-color: #4a4a4a;
+  border-color: #555555;
   color: #ffffff;
-  background-color: #141414;
+  background-color: #1a1a1a;
 }
 
-/* Ссылка-картинка github.png */
+/* Ссылка-картинка github.png увеличенного размера */
 .github-img-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  opacity: 0.78;
+  opacity: 0.85;
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .github-img-link:hover {
   opacity: 1;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .github-png-badge {
-  height: 36px;
+  height: 54px;
   width: auto;
   display: block;
   object-fit: contain;
