@@ -439,7 +439,6 @@ function syncControlsFromState() {
   updatePresetButtons();
 }
 
-// Копирование почты разработчика по клику
 if (copyEmailBtn) {
   copyEmailBtn.addEventListener('click', () => {
     const email = copyEmailBtn.dataset.email;
