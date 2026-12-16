@@ -1,0 +1,274 @@
+:root {
+  --bg-black: #000000;
+  --panel-bg: #080808;
+  --input-bg: #0f0f0f;
+  --border-dark: #1f1f1f;
+  --border-hover: #444444;
+  --text-white: #ffffff;
+  --text-grey: #6e6e6e;
+  --text-dim: #3d3d3d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-black);
+  color: var(--text-white);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 960px;
+  border: 1px solid var(--border-dark);
+  background-color: var(--panel-bg);
+  padding: 32px;
+}
+
+.app-header {
+  border-bottom: 1px solid var(--border-dark);
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+}
+
+.brand-tag {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-grey);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.brand-tag span {
+  color: var(--text-white);
+}
+
+.app-header h1 {
+  font-family: 'Archivo Black', 'Arial Black', sans-serif;
+  font-size: 26px;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #b5b5b5;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-num {
+  background-color: #1a1a1a;
+  color: var(--text-white);
+  padding: 2px 6px;
+  border: 1px solid var(--border-dark);
+  font-size: 10px;
+}
+
+.optional {
+  color: var(--text-grey);
+  font-weight: 600;
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-dark);
+  color: var(--text-white);
+  padding: 13px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+input[type="text"]::placeholder {
+  color: var(--text-dim);
+}
+
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--text-white);
+}
+
+.file-upload-wrapper {
+  display: flex;
+  gap: 8px;
+  position: relative;
+}
+
+input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  z-index: 2;
+}
+
+.file-custom-btn {
+  flex: 1;
+  background-color: var(--input-bg);
+  border: 1px dashed var(--border-hover);
+  color: #cccccc;
+  padding: 13px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.2s ease;
+}
+
+.file-upload-wrapper:hover .file-custom-btn {
+  border-color: var(--text-white);
+  color: var(--text-white);
+}
+
+.reset-btn {
+  position: relative;
+  z-index: 3;
+  background-color: #161616;
+  border: 1px solid var(--border-dark);
+  color: #999999;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reset-btn:hover {
+  border-color: var(--text-white);
+  color: var(--text-white);
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--text-grey);
+  line-height: 1.4;
+}
+
+.divider {
+  height: 1px;
+  background-color: var(--border-dark);
+  margin: 4px 0;
+}
+
+.export-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+select {
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #777 50%),
+                    linear-gradient(135deg, #777 50%, transparent 50%);
+  background-position: calc(100% - 18px) calc(1em + 2px),
+                       calc(100% - 13px) calc(1em + 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.download-btn {
+  margin-top: 6px;
+  width: 100%;
+  background-color: var(--text-white);
+  color: var(--bg-black);
+  border: 1px solid var(--text-white);
+  padding: 15px;
+  font-family: 'Archivo Black', 'Arial Black', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.download-btn:hover {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.download-btn:active {
+  transform: scale(0.99);
+}
+
+/* Правая часть — превью */
+.preview-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background-color: #000000;
+  border: 1px solid var(--border-dark);
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#logoCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.preview-caption {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .app-container {
+    padding: 20px;
+  }
+}
