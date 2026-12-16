@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONDA ANDAR — LOGO GENERATOR™</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand-tag">SYSTEM // LOGO GENERATOR <span>TM</span></div>
+      <h1>ONDA STYLE MAKER</h1>
+    </header>
+
+    <main class="workspace">
+      <!-- Левая колонка: настройки -->
+      <section class="controls-panel">
+        <div class="control-group">
+          <label for="bgText">
+            <span class="step-num">01</span> ТЕКСТ НА ФОНЕ (СЕРЫЙ)
+          </label>
+          <input 
+            type="text" 
+            id="bgText" 
+            placeholder="Например: ONDA ANDAR" 
+            value="ONDA ANDAR" 
+            maxlength="24"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="control-group">
+          <label for="bottomText">
+            <span class="step-num">02</span> ТЕКСТ СНИЗУ (БЕЛЫЙ)
+          </label>
+          <input 
+            type="text" 
+            id="bottomText" 
+            placeholder="Например: CAUTION" 
+            value="CAUTION" 
+            maxlength="18"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="control-group">
+          <label for="customImage">
+            <span class="step-num">03</span> СИЛУЭТ В ЦЕНТРЕ <span class="optional">(НЕОБЯЗАТЕЛЬНО)</span>
+          </label>
+          <div class="file-upload-wrapper">
+            <input type="file" id="customImage" accept="image/png, image/webp, image/svg+xml">
+            <div class="file-custom-btn" id="fileLabel">
+              ВЫБРАТЬ PNG НА ПРОЗРАЧНОМ ФОНЕ
+            </div>
+            <button type="button" id="resetImageBtn" class="reset-btn" title="Вернуть стандартный силуэт" hidden>
+              СБРОСИТЬ
+            </button>
+          </div>
+          <p class="hint">Цвета из картинки удалятся автоматически — она станет чисто белой.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="export-block">
+          <label for="qualitySelect">КАЧЕСТВО ЭКСПОРТА (PNG)</label>
+          <select id="qualitySelect">
+            <option value="500">Низкое (500×500 px)</option>
+            <option value="1000" selected>Среднее (1000×1000 px)</option>
+            <option value="2000">Высокое (2000×2000 px)</option>
+          </select>
+
+          <button type="button" id="downloadBtn" class="download-btn">
+            СКАЧАТЬ ЛОГОТИП
+          </button>
+        </div>
+      </section>
+
+      <!-- Правая колонка: живое превью -->
+      <section class="preview-panel">
+        <div class="preview-frame">
+          <canvas id="logoCanvas" width="1000" height="1000"></canvas>
+        </div>
+        <div class="preview-caption">LIVE PREVIEW // 1:1 RATIO</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
