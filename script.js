@@ -1,5 +1,6 @@
 const bgTextInput = document.getElementById('bgText');
 const bottomTextInput = document.getElementById('bottomText');
+const presetBtns = document.querySelectorAll('.preset-btn');
 const customImageInput = document.getElementById('customImage');
 const fileLabel = document.getElementById('fileLabel');
 const resetImageBtn = document.getElementById('resetImageBtn');
@@ -7,12 +8,16 @@ const qualitySelect = document.getElementById('qualitySelect');
 const downloadBtn = document.getElementById('downloadBtn');
 const canvas = document.getElementById('logoCanvas');
 
+const copyEmailBtn = document.getElementById('copyEmailBtn');
+const copyBadge = document.getElementById('copyBadge');
+
 const openModalBtn = document.getElementById('openModalBtn');
 const closeModalBtn = document.getElementById('closeModalBtn');
 const doneModalBtn = document.getElementById('doneModalBtn');
 const resetAdvancedBtn = document.getElementById('resetAdvancedBtn');
 const advancedModal = document.getElementById('advancedModal');
 
+const fontBoldSlider = document.getElementById('fontBoldSlider');
 const bgWidthSlider = document.getElementById('bgWidthSlider');
 const bottomWidthSlider = document.getElementById('bottomWidthSlider');
 const tmWidthSlider = document.getElementById('tmWidthSlider');
@@ -21,6 +26,7 @@ const bgShadeSlider = document.getElementById('bgShadeSlider');
 const fgColorPicker = document.getElementById('fgColorPicker');
 const swatches = document.querySelectorAll('.swatch');
 
+const fontBoldVal = document.getElementById('fontBoldVal');
 const bgWidthVal = document.getElementById('bgWidthVal');
 const bottomWidthVal = document.getElementById('bottomWidthVal');
 const tmWidthVal = document.getElementById('tmWidthVal');
@@ -28,6 +34,8 @@ const bgShadeVal = document.getElementById('bgShadeVal');
 const fgColorHex = document.getElementById('fgColorHex');
 
 const defaultState = {
+  preset: 'none',
+  fontBold: 100,
   bgWidth: 100,
   bottomWidth: 100,
   tmWidth: 90,
@@ -39,7 +47,7 @@ const defaultState = {
 let state = { ...defaultState };
 let rawCustomImg = null;
 
-function createDefaultInsectCanvas() {
+function createInsectCanvas() {
   const c = document.createElement('canvas');
   c.width = 500;
   c.height = 320;
@@ -122,7 +130,104 @@ function createDefaultInsectCanvas() {
   return c;
 }
 
-const defaultSilhouetteCanvas = createDefaultInsectCanvas();
+function createOndaSkullCanvas() {
+  const c = document.createElement('canvas');
+  c.width = 500;
+  c.height = 420;
+  const g = c.getContext('2d');
+
+  g.strokeStyle = '#FFFFFF';
+  g.fillStyle = '#FFFFFF';
+  g.lineCap = 'round';
+
+  const bones = [
+    { x1: 95, y1: 88, x2: 405, y2: 332 },
+    { x1: 405, y1: 88, x2: 95, y2: 332 }
+  ];
+
+  bones.forEach((b) => {
+    g.lineWidth = 34;
+    g.beginPath();
+    g.moveTo(b.x1, b.y1);
+    g.lineTo(b.x2, b.y2);
+    g.stroke();
+
+    const angle = Math.atan2(b.y2 - b.y1, b.x2 - b.x1);
+    const perp = angle + Math.PI / 2;
+    const knobOffset = 15;
+    const knobRadius = 21;
+
+    [
+      { x: b.x1, y: b.y1 },
+      { x: b.x2, y: b.y2 }
+    ].forEach((end) => {
+      g.beginPath();
+      g.arc(
+        end.x + Math.cos(perp) * knobOffset,
+        end.y + Math.sin(perp) * knobOffset,
+        knobRadius,
+        0,
+        Math.PI * 2
+      );
+      g.fill();
+
+      g.beginPath();
+      g.arc(
+        end.x - Math.cos(perp) * knobOffset,
+        end.y - Math.sin(perp) * knobOffset,
+        knobRadius,
+        0,
+        Math.PI * 2
+      );
+      g.fill();
+    });
+  });
+
+  g.fillStyle = '#FFFFFF';
+  g.beginPath();
+  g.moveTo(250, 56);
+  g.bezierCurveTo(328, 56, 352, 118, 344, 188);
+  g.bezierCurveTo(338, 232, 316, 260, 312, 298);
+  g.bezierCurveTo(308, 336, 286, 358, 250, 358);
+  g.bezierCurveTo(214, 358, 192, 336, 188, 298);
+  g.bezierCurveTo(184, 260, 162, 232, 156, 188);
+  g.bezierCurveTo(148, 118, 172, 56, 250, 56);
+  g.closePath();
+  g.fill();
+
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = '#000000';
+
+  g.save();
+  g.translate(212, 196);
+  g.rotate((-12 * Math.PI) / 180);
+  g.beginPath();
+  g.ellipse(0, 0, 26, 32, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+
+  g.save();
+  g.translate(288, 196);
+  g.rotate((12 * Math.PI) / 180);
+  g.beginPath();
+  g.ellipse(0, 0, 26, 32, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+
+  g.beginPath();
+  g.ellipse(242, 258, 5.5, 13, 0.1, 0, Math.PI * 2);
+  g.fill();
+
+  g.beginPath();
+  g.ellipse(258, 258, 5.5, 13, -0.1, 0, Math.PI * 2);
+  g.fill();
+
+  g.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+const insectCanvas = createInsectCanvas();
+const skullCanvas = createOndaSkullCanvas();
 
 function hexToRgb(hex) {
   const cleanHex = hex.replace('#', '');
@@ -137,7 +242,7 @@ function hexToRgb(hex) {
 function createTintedSilhouette(source, hexColor) {
   const offCanvas = document.createElement('canvas');
   offCanvas.width = source.naturalWidth || source.width || 500;
-  offCanvas.height = source.naturalHeight || source.height || 320;
+  offCanvas.height = source.naturalHeight || source.height || 420;
   const offCtx = offCanvas.getContext('2d');
 
   offCtx.drawImage(source, 0, 0, offCanvas.width, offCanvas.height);
@@ -157,6 +262,30 @@ function createTintedSilhouette(source, hexColor) {
 
   offCtx.putImageData(imageData, 0, 0);
   return offCanvas;
+}
+
+function drawBoldText(ctx, text, x, y, fontSize, fillStyle, boldPercent, maxWidth) {
+  ctx.fillStyle = fillStyle;
+  if (maxWidth !== undefined) {
+    ctx.fillText(text, x, y, maxWidth);
+  } else {
+    ctx.fillText(text, x, y);
+  }
+
+  if (boldPercent > 100) {
+    const extraStroke = ((boldPercent - 100) / 100) * fontSize * 0.085;
+    ctx.save();
+    ctx.strokeStyle = fillStyle;
+    ctx.lineWidth = extraStroke;
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    if (maxWidth !== undefined) {
+      ctx.strokeText(text, x, y, maxWidth);
+    } else {
+      ctx.strokeText(text, x, y);
+    }
+    ctx.restore();
+  }
 }
 
 function renderLogo(targetCanvas, size) {
@@ -187,8 +316,8 @@ function renderLogo(targetCanvas, size) {
 
     const bgFontSize = Math.round(size * 0.088);
     const greyVal = Math.round((state.bgShade / 100) * 255);
+    const bgColor = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
     c.font = `900 ${bgFontSize}px ${fontStack}`;
-    c.fillStyle = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
     c.textBaseline = 'middle';
 
     const repeatedLine = bgPhrase.repeat(14);
@@ -197,12 +326,20 @@ function renderLogo(targetCanvas, size) {
 
     for (let y = -span; y <= span; y += lineHeight) {
       const offset = (Math.round(y / lineHeight) % 2) * (bgFontSize * 1.4);
-      c.fillText(repeatedLine, -span + offset, y);
+      drawBoldText(c, repeatedLine, -span + offset, y, bgFontSize, bgColor, state.fontBold);
     }
     c.restore();
   }
 
-  const baseImg = rawCustomImg || defaultSilhouetteCanvas;
+  let baseImg = null;
+  if (rawCustomImg) {
+    baseImg = rawCustomImg;
+  } else if (state.preset === 'skull') {
+    baseImg = skullCanvas;
+  } else if (state.preset === 'insect') {
+    baseImg = insectCanvas;
+  }
+
   if (baseImg && (baseImg.width > 0 || baseImg.naturalWidth > 0)) {
     const tintedSilhouette = createTintedSilhouette(baseImg, state.fgColor);
     const srcW = tintedSilhouette.width;
@@ -229,10 +366,9 @@ function renderLogo(targetCanvas, size) {
     c.translate(size * 0.96, size * 0.032);
     c.scale(state.tmWidth / 100, 1);
     c.font = `900 ${tmSize}px ${fontStack}`;
-    c.fillStyle = state.fgColor;
     c.textAlign = 'right';
     c.textBaseline = 'top';
-    c.fillText('TM', 0, 0);
+    drawBoldText(c, 'TM', 0, 0, tmSize, state.fgColor, state.fontBold);
     c.restore();
   }
 
@@ -260,20 +396,25 @@ function renderLogo(targetCanvas, size) {
     c.scale(finalScaleX, 1.06);
 
     c.font = `900 ${bottomFontSize}px ${fontStack}`;
-    c.fillStyle = state.fgColor;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.filter = `blur(${Math.max(0.4, size * 0.0006)}px)`;
-    c.fillText(bottomText, 0, 0);
+    drawBoldText(c, bottomText, 0, 0, bottomFontSize, state.fgColor, state.fontBold);
     c.restore();
   }
+}
 
-  c.strokeStyle = '#262626';
-  c.lineWidth = Math.max(2, size * 0.012);
-  c.strokeRect(0, 0, size, size);
+function updatePresetButtons() {
+  presetBtns.forEach((btn) => {
+    const isActive = !rawCustomImg && btn.dataset.preset === state.preset;
+    btn.classList.toggle('active', isActive);
+  });
 }
 
 function syncControlsFromState() {
+  fontBoldSlider.value = state.fontBold;
+  fontBoldVal.textContent = `${state.fontBold}%`;
+
   bgWidthSlider.value = state.bgWidth;
   bgWidthVal.textContent = `${state.bgWidth}%`;
 
@@ -294,10 +435,49 @@ function syncControlsFromState() {
   swatches.forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.color.toUpperCase() === state.fgColor.toUpperCase());
   });
+
+  updatePresetButtons();
+}
+
+// Копирование почты разработчика по клику
+if (copyEmailBtn) {
+  copyEmailBtn.addEventListener('click', () => {
+    const email = copyEmailBtn.dataset.email;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email);
+    } else {
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+    }
+
+    copyEmailBtn.classList.add('copied');
+    copyBadge.textContent = 'СКОПИРОВАНО ✓';
+    setTimeout(() => {
+      copyEmailBtn.classList.remove('copied');
+      copyBadge.textContent = 'КОПИРОВАТЬ';
+    }, 2000);
+  });
 }
 
 bgTextInput.addEventListener('input', () => renderLogo(canvas, 1000));
 bottomTextInput.addEventListener('input', () => renderLogo(canvas, 1000));
+
+presetBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    rawCustomImg = null;
+    customImageInput.value = '';
+    fileLabel.textContent = 'ЗАГРУЗИТЬ СВОЙ PNG НА ПРОЗРАЧНОМ ФОНЕ';
+    resetImageBtn.hidden = true;
+
+    state.preset = btn.dataset.preset;
+    updatePresetButtons();
+    renderLogo(canvas, 1000);
+  });
+});
 
 customImageInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
@@ -310,6 +490,7 @@ customImageInput.addEventListener('change', (e) => {
       rawCustomImg = img;
       fileLabel.textContent = file.name.toUpperCase();
       resetImageBtn.hidden = false;
+      updatePresetButtons();
       renderLogo(canvas, 1000);
     };
     img.src = event.target.result;
@@ -320,8 +501,9 @@ customImageInput.addEventListener('change', (e) => {
 resetImageBtn.addEventListener('click', () => {
   rawCustomImg = null;
   customImageInput.value = '';
-  fileLabel.textContent = 'ВЫБРАТЬ PNG НА ПРОЗРАЧНОМ ФОНЕ';
+  fileLabel.textContent = 'ЗАГРУЗИТЬ СВОЙ PNG НА ПРОЗРАЧНОМ ФОНЕ';
   resetImageBtn.hidden = true;
+  updatePresetButtons();
   renderLogo(canvas, 1000);
 });
 
@@ -342,6 +524,12 @@ advancedModal.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !advancedModal.hidden) closeModal();
+});
+
+fontBoldSlider.addEventListener('input', (e) => {
+  state.fontBold = parseInt(e.target.value, 10);
+  fontBoldVal.textContent = `${state.fontBold}%`;
+  renderLogo(canvas, 1000);
 });
 
 bgWidthSlider.addEventListener('input', (e) => {
@@ -388,7 +576,8 @@ fgColorPicker.addEventListener('input', (e) => {
 });
 
 resetAdvancedBtn.addEventListener('click', () => {
-  state = { ...defaultState };
+  const currentPreset = state.preset;
+  state = { ...defaultState, preset: currentPreset };
   syncControlsFromState();
   renderLogo(canvas, 1000);
 });
