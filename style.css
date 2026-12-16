@@ -20,7 +20,7 @@ body {
   max-width: 960px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .app-container {
@@ -328,82 +328,68 @@ select {
   font-weight: 600;
 }
 
-/* Внешний аккуратный футер за пределами рамки редактора */
+/* Центрированный футер за пределами рамки редактора */
 .external-footer {
   width: 100%;
-  padding: 6px 10px 0 10px;
+  padding: 8px 12px 4px 12px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
 }
 
 .footer-info {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
 }
 
 .footer-line {
   font-size: 11px;
   color: #5a5a5a;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .footer-contact {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font-size: 11px;
   color: #5a5a5a;
-  flex-wrap: wrap;
 }
 
-.email-copy-btn {
+.tg-link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   background-color: #0c0c0c;
   border: 1px solid #1e1e1e;
   border-radius: 999px;
-  padding: 3px 10px;
+  padding: 3px 11px;
   color: #8c8c8c;
   font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
+  text-decoration: none;
   transition: all 0.15s ease;
 }
 
-.email-copy-btn:hover {
+.tg-link-btn:hover {
   border-color: #4a4a4a;
   color: #ffffff;
-}
-
-.copy-badge {
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  color: #666666;
-  background-color: #161616;
-  padding: 1px 6px;
-  border-radius: 999px;
-  transition: all 0.15s ease;
-}
-
-.email-copy-btn.copied .copy-badge {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: #141414;
 }
 
 /* Ссылка-картинка github.png */
 .github-img-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   text-decoration: none;
   opacity: 0.78;
   transition: opacity 0.18s ease, transform 0.18s ease;
-  flex-shrink: 0;
 }
 
 .github-img-link:hover {
@@ -707,10 +693,5 @@ input[type="range"]::-moz-range-thumb {
 
   .app-container {
     padding: 20px;
-  }
-
-  .external-footer {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }
