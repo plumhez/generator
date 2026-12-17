@@ -23,6 +23,7 @@ const fontBoldSlider = document.getElementById('fontBoldSlider');
 const bgWidthSlider = document.getElementById('bgWidthSlider');
 const bottomWidthSlider = document.getElementById('bottomWidthSlider');
 const tmWidthSlider = document.getElementById('tmWidthSlider');
+const vintageBlurSlider = document.getElementById('vintageBlurSlider');
 const showTmCheckbox = document.getElementById('showTmCheckbox');
 const bgShadeSlider = document.getElementById('bgShadeSlider');
 const fgColorPicker = document.getElementById('fgColorPicker');
@@ -32,19 +33,21 @@ const fontBoldVal = document.getElementById('fontBoldVal');
 const bgWidthVal = document.getElementById('bgWidthVal');
 const bottomWidthVal = document.getElementById('bottomWidthVal');
 const tmWidthVal = document.getElementById('tmWidthVal');
+const vintageBlurVal = document.getElementById('vintageBlurVal');
 const bgShadeVal = document.getElementById('bgShadeVal');
 const fgColorHex = document.getElementById('fgColorHex');
 
-// Точные пипеткой снятые цвета с оригинального логотипа Onda Andar (#201E1F и ~36% серого текста)
+// Настройки по умолчанию максимально близкие к оригинальному принту Onda Andar
 const defaultState = {
   canvasBg: '#201E1F',
   transparentBg: false,
-  fontBold: 100,
-  bgWidth: 100,
-  bottomWidth: 92,
-  tmWidth: 90,
+  fontBold: 115,
+  bgWidth: 105,
+  bottomWidth: 102,
+  tmWidth: 95,
+  vintageBlur: 35,
   showTm: true,
-  bgShade: 36,
+  bgShade: 38,
   fgColor: '#FFFFFF'
 };
 
@@ -52,7 +55,7 @@ let state = { ...defaultState };
 let activePreset = 'none';
 let rawCustomImg = null;
 
-// Загружаем оригинальный PNG черепа Onda Andar
+// Оригинальный PNG черепа Onda Andar
 const skullImg = new Image();
 skullImg.onload = () => {
   if (activePreset === 'skull' && !rawCustomImg) renderLogo(canvas, 1000);
@@ -145,47 +148,55 @@ function renderLogo(targetCanvas, size) {
   targetCanvas.width = size;
   targetCanvas.height = size;
 
-  const fontStack = "'Arial Black', Impact, 'Helvetica Neue', sans-serif";
-  const topAreaHeight = size * 0.775;
+  // Высокий сжатый гротеск Impact / Anton — точный шрифт как на оригинале Onda Andar
+  const fontStack = "Impact, 'Anton', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif";
+  const topAreaHeight = size * 0.765;
   const bottomAreaHeight = size - topAreaHeight;
   const boldFactor = (state.fontBold - 100) / 100;
+  const blurPx = (state.vintageBlur / 100) * (size * 0.0022);
 
-  // 1. Единый сплошной цвет фона по всему квадрату (без разделения на 2 оттенка)
+  // 1. Единый сплошной фон (или прозрачный)
   c.clearRect(0, 0, size, size);
   if (!state.transparentBg) {
     c.fillStyle = state.canvasBg;
     c.fillRect(0, 0, size, size);
   }
 
-  // 2. Верхняя зона с диагональным текстом
+  // 2. Верхняя зона с плотным диагональным паттерном под углом -33°
   c.save();
   c.beginPath();
   c.rect(0, 0, size, topAreaHeight);
   c.clip();
 
   const rawBgText = (bgTextInput.value || ' ').toUpperCase();
-  const bgPhrase = rawBgText.trim() ? `${rawBgText.trim()}   ` : '';
+  const bgPhrase = rawBgText.trim() ? `${rawBgText.trim()}  ` : '';
 
   if (bgPhrase) {
     c.save();
     c.translate(size / 2, topAreaHeight / 2);
-    c.rotate((-28 * Math.PI) / 180);
-    c.scale(state.bgWidth / 100, 1);
+    c.rotate((-33 * Math.PI) / 180);
+    c.scale(state.bgWidth / 100, 1.06);
 
-    const bgFontSize = Math.round(size * 0.088);
+    const bgFontSize = Math.round(size * 0.115);
     const greyVal = Math.round((state.bgShade / 100) * 255);
     const bgFill = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
-    const bgStroke = bgFontSize * 0.065 * boldFactor;
+    const bgStroke = bgFontSize * 0.045 * boldFactor;
 
-    c.font = `900 ${bgFontSize}px ${fontStack}`;
+    c.font = `400 ${bgFontSize}px ${fontStack}`;
+    if ('letterSpacing' in c) {
+      c.letterSpacing = `${-bgFontSize * 0.025}px`;
+    }
     c.textBaseline = 'middle';
+    if (blurPx > 0) {
+      c.filter = `blur(${blurPx * 0.85}px)`;
+    }
 
     const repeatedLine = bgPhrase.repeat(14);
-    const lineHeight = bgFontSize * 1.08;
+    const lineHeight = bgFontSize * 0.94;
     const span = size * 1.8;
 
     for (let y = -span; y <= span; y += lineHeight) {
-      const offset = (Math.round(y / lineHeight) % 2) * (bgFontSize * 1.4);
+      const offset = (Math.round(y / lineHeight) % 2) * (bgFontSize * 1.45);
       drawExtraBoldText(c, repeatedLine, -span + offset, y, bgStroke, bgFill);
     }
     c.restore();
@@ -206,61 +217,81 @@ function renderLogo(targetCanvas, size) {
     const srcW = tintedSilhouette.width;
     const srcH = tintedSilhouette.height;
 
-    const maxBoxW = size * 0.78;
-    const maxBoxH = topAreaHeight * 0.84;
+    const maxBoxW = size * 0.80;
+    const maxBoxH = topAreaHeight * 0.86;
     const scale = Math.min(maxBoxW / srcW, maxBoxH / srcH);
 
     const drawW = srcW * scale;
     const drawH = srcH * scale;
     const drawX = (size - drawW) / 2;
-    const drawY = (topAreaHeight - drawH) / 2 + size * 0.02;
+    const drawY = (topAreaHeight - drawH) / 2 + size * 0.015;
 
     c.save();
-    c.filter = `blur(${Math.max(0.4, size * 0.0006)}px)`;
+    if (blurPx > 0) {
+      c.filter = `blur(${blurPx}px)`;
+    }
     c.drawImage(tintedSilhouette, drawX, drawY, drawW, drawH);
     c.restore();
   }
 
-  // 4. Значок TM в правом верхнем углу
+  // 4. Значок TM в правом верхнем углу шрифтом Impact
   if (state.showTm) {
     c.save();
-    const tmSize = Math.round(size * 0.068);
-    const tmStroke = tmSize * 0.075 * boldFactor;
-    c.translate(size * 0.96, size * 0.032);
-    c.scale(state.tmWidth / 100, 1);
-    c.font = `900 ${tmSize}px ${fontStack}`;
+    const tmSize = Math.round(size * 0.088);
+    const tmStroke = tmSize * 0.05 * boldFactor;
+    c.translate(size * 0.96, size * 0.028);
+    c.scale(state.tmWidth / 100, 1.05);
+    c.font = `400 ${tmSize}px ${fontStack}`;
+    if ('letterSpacing' in c) {
+      c.letterSpacing = `${-tmSize * 0.02}px`;
+    }
     c.textAlign = 'right';
     c.textBaseline = 'top';
+    if (blurPx > 0) {
+      c.filter = `blur(${blurPx * 0.8}px)`;
+    }
     drawExtraBoldText(c, 'TM', 0, 0, tmStroke, state.fgColor);
     c.restore();
   }
 
   c.restore();
 
-  // 5. Главный текст снизу (на том же едином фоне без второй заливки)
+  // 5. Главный текст снизу монолитным блоком на всю ширину
   const bottomText = (bottomTextInput.value || '').toUpperCase().trim();
   if (bottomText) {
     c.save();
-    const targetWidth = size * 0.91;
-    let bottomFontSize = Math.round(bottomAreaHeight * 0.82);
+    const targetWidth = size * 0.93;
+    let bottomFontSize = Math.round(bottomAreaHeight * 0.92);
 
-    c.font = `900 ${bottomFontSize}px ${fontStack}`;
+    c.font = `400 ${bottomFontSize}px ${fontStack}`;
+    if ('letterSpacing' in c) {
+      c.letterSpacing = `${-bottomFontSize * 0.02}px`;
+    }
+
     const measuredWidth = c.measureText(bottomText).width;
     const desiredScaleX = state.bottomWidth / 100;
 
-    if (measuredWidth * desiredScaleX > targetWidth) {
-      bottomFontSize = Math.floor(bottomFontSize * (targetWidth / (measuredWidth * desiredScaleX)));
+    // Автоподгон ширины слова под плашку, чтобы буквы стояли плотно от края до края
+    let finalScaleX = desiredScaleX;
+    if (measuredWidth > 0) {
+      const autoFitScale = targetWidth / measuredWidth;
+      finalScaleX = autoFitScale * (state.bottomWidth / 100);
     }
 
-    const bottomStroke = bottomFontSize * 0.07 * boldFactor;
+    const bottomStroke = bottomFontSize * 0.048 * boldFactor;
 
-    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.52);
-    c.scale(desiredScaleX, 1.06);
+    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.51);
+    c.scale(finalScaleX, 1.05);
 
-    c.font = `900 ${bottomFontSize}px ${fontStack}`;
+    c.font = `400 ${bottomFontSize}px ${fontStack}`;
+    if ('letterSpacing' in c) {
+      c.letterSpacing = `${-bottomFontSize * 0.02}px`;
+    }
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.filter = `blur(${Math.max(0.4, size * 0.0006)}px)`;
+    if (blurPx > 0) {
+      c.filter = `blur(${blurPx}px)`;
+    }
     drawExtraBoldText(c, bottomText, 0, 0, bottomStroke, state.fgColor);
     c.restore();
   }
@@ -308,6 +339,9 @@ function syncControlsFromState() {
 
   tmWidthSlider.value = state.tmWidth;
   tmWidthVal.textContent = `${state.tmWidth}%`;
+
+  vintageBlurSlider.value = state.vintageBlur;
+  vintageBlurVal.textContent = `${state.vintageBlur}%`;
 
   showTmCheckbox.checked = state.showTm;
 
@@ -418,6 +452,12 @@ tmWidthSlider.addEventListener('input', (e) => {
   renderLogo(canvas, 1000);
 });
 
+vintageBlurSlider.addEventListener('input', (e) => {
+  state.vintageBlur = parseInt(e.target.value, 10);
+  vintageBlurVal.textContent = `${state.vintageBlur}%`;
+  renderLogo(canvas, 1000);
+});
+
 showTmCheckbox.addEventListener('change', (e) => {
   state.showTm = e.target.checked;
   renderLogo(canvas, 1000);
@@ -468,3 +508,6 @@ downloadBtn.addEventListener('click', () => {
 syncControlsFromState();
 updatePresetButtons();
 renderLogo(canvas, 1000);
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => renderLogo(canvas, 1000));
+}
