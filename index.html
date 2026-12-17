@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ONDA ANDAR — ГЕНЕРАТОР ЛОГОТИПОВ™</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <div class="page-wrapper">
@@ -37,8 +37,8 @@
             <input 
               type="text" 
               id="bottomText" 
-              placeholder="Например: CAUTION" 
-              value="CAUTION" 
+              placeholder="Например: ONDA ANDAR" 
+              value="ONDA ANDAR" 
               maxlength="18"
               autocomplete="off"
             >
@@ -68,7 +68,7 @@
           </div>
 
           <button type="button" id="openModalBtn" class="advanced-trigger-btn">
-            <span>ДОП. НАСТРОЙКИ (ЖИРНОСТЬ, ШИРИНА, ОТТЕНОК)</span>
+            <span>ДОП. НАСТРОЙКИ (ФОН, ЖИРНОСТЬ, ШИРИНА)</span>
             <span class="trigger-icon">⚙</span>
           </button>
 
@@ -124,6 +124,35 @@
 
       <div class="modal-body">
         <div class="modal-section">
+          <div class="section-title">ЦВЕТ ФОНА ЛОГОТИПА</div>
+
+          <div class="color-picker-block">
+            <div class="slider-top">
+              <span>Единый цвет подложки</span>
+              <span class="val-badge" id="canvasBgHex">#201E1F</span>
+            </div>
+            <div class="swatches-row" id="bgSwatches">
+              <button type="button" class="swatch bg-swatch active" data-color="#201E1F" style="background:#201E1F;" title="Графитовый как в оригинале (по умолчанию)"></button>
+              <button type="button" class="swatch bg-swatch" data-color="#000000" style="background:#000000;" title="Глубокий чёрный"></button>
+              <button type="button" class="swatch bg-swatch" data-color="#363636" style="background:#363636;" title="Светло-серый"></button>
+              <button type="button" class="swatch bg-swatch" data-color="#FFFFFF" style="background:#FFFFFF;" title="Белый фон"></button>
+              <button type="button" class="swatch bg-swatch" data-color="#2A0808" style="background:#2A0808;" title="Тёмно-красный"></button>
+              <label class="custom-color-label" title="Свой цвет фона">
+                <span>+</span>
+                <input type="color" id="canvasBgPicker" value="#201E1F">
+              </label>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="transparentBgCheckbox">
+            <span>Прозрачный фон (без заливки)</span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="modal-section">
           <div class="section-title">ЖИРНОСТЬ И ШИРИНА ТЕКСТА</div>
 
           <div class="slider-row">
@@ -145,9 +174,9 @@
           <div class="slider-row">
             <div class="slider-top">
               <span>Ширина текста снизу</span>
-              <span class="val-badge" id="bottomWidthVal">100%</span>
+              <span class="val-badge" id="bottomWidthVal">92%</span>
             </div>
-            <input type="range" id="bottomWidthSlider" min="50" max="130" value="100">
+            <input type="range" id="bottomWidthSlider" min="50" max="130" value="92">
           </div>
 
           <div class="slider-row">
@@ -167,27 +196,27 @@
         <div class="divider"></div>
 
         <div class="modal-section">
-          <div class="section-title">ОТТЕНКИ</div>
+          <div class="section-title">ОТТЕНКИ ТЕКСТА И СИЛУЭТА</div>
 
           <div class="slider-row">
             <div class="slider-top">
-              <span>Яркость серого текста на фоне</span>
-              <span class="val-badge" id="bgShadeVal">28%</span>
+              <span>Яркость текста на фоне</span>
+              <span class="val-badge" id="bgShadeVal">36%</span>
             </div>
-            <input type="range" id="bgShadeSlider" min="12" max="58" value="28">
+            <input type="range" id="bgShadeSlider" min="10" max="85" value="36">
           </div>
 
           <div class="color-picker-block">
             <div class="slider-top">
-              <span>Оттенок логотипа и нижнего текста</span>
+              <span>Цвет силуэта и нижнего текста</span>
               <span class="val-badge" id="fgColorHex">#FFFFFF</span>
             </div>
-            <div class="swatches-row">
-              <button type="button" class="swatch active" data-color="#FFFFFF" style="background:#FFFFFF;" title="Чистый белый"></button>
-              <button type="button" class="swatch" data-color="#DCDAD5" style="background:#DCDAD5;" title="Винтажный молочный"></button>
-              <button type="button" class="swatch" data-color="#9A9A9A" style="background:#9A9A9A;" title="Светло-серый"></button>
-              <button type="button" class="swatch" data-color="#E62E2E" style="background:#E62E2E;" title="Красный дроп"></button>
-              <button type="button" class="swatch" data-color="#C8FF00" style="background:#C8FF00;" title="Кислотный"></button>
+            <div class="swatches-row" id="fgSwatches">
+              <button type="button" class="swatch fg-swatch active" data-color="#FFFFFF" style="background:#FFFFFF;" title="Чистый белый"></button>
+              <button type="button" class="swatch fg-swatch" data-color="#000000" style="background:#000000;" title="Чёрный (для светлого фона)"></button>
+              <button type="button" class="swatch fg-swatch" data-color="#DCDAD5" style="background:#DCDAD5;" title="Винтажный молочный"></button>
+              <button type="button" class="swatch fg-swatch" data-color="#E62E2E" style="background:#E62E2E;" title="Красный дроп"></button>
+              <button type="button" class="swatch fg-swatch" data-color="#C8FF00" style="background:#C8FF00;" title="Кислотный"></button>
               <label class="custom-color-label" title="Свой оттенок">
                 <span>+</span>
                 <input type="color" id="fgColorPicker" value="#FFFFFF">
@@ -204,6 +233,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>

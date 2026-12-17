@@ -1,21 +1,23 @@
 const bgTextInput = document.getElementById('bgText');
 const bottomTextInput = document.getElementById('bottomText');
-const presetBtns = document.querySelectorAll('.preset-btn');
 const customImageInput = document.getElementById('customImage');
 const fileLabel = document.getElementById('fileLabel');
 const resetImageBtn = document.getElementById('resetImageBtn');
 const qualitySelect = document.getElementById('qualitySelect');
 const downloadBtn = document.getElementById('downloadBtn');
 const canvas = document.getElementById('logoCanvas');
-
-const copyEmailBtn = document.getElementById('copyEmailBtn');
-const copyBadge = document.getElementById('copyBadge');
+const presetBtns = document.querySelectorAll('.preset-btn');
 
 const openModalBtn = document.getElementById('openModalBtn');
 const closeModalBtn = document.getElementById('closeModalBtn');
 const doneModalBtn = document.getElementById('doneModalBtn');
 const resetAdvancedBtn = document.getElementById('resetAdvancedBtn');
 const advancedModal = document.getElementById('advancedModal');
+
+const canvasBgPicker = document.getElementById('canvasBgPicker');
+const canvasBgHex = document.getElementById('canvasBgHex');
+const bgSwatches = document.querySelectorAll('.bg-swatch');
+const transparentBgCheckbox = document.getElementById('transparentBgCheckbox');
 
 const fontBoldSlider = document.getElementById('fontBoldSlider');
 const bgWidthSlider = document.getElementById('bgWidthSlider');
@@ -24,7 +26,7 @@ const tmWidthSlider = document.getElementById('tmWidthSlider');
 const showTmCheckbox = document.getElementById('showTmCheckbox');
 const bgShadeSlider = document.getElementById('bgShadeSlider');
 const fgColorPicker = document.getElementById('fgColorPicker');
-const swatches = document.querySelectorAll('.swatch');
+const fgSwatches = document.querySelectorAll('.fg-swatch');
 
 const fontBoldVal = document.getElementById('fontBoldVal');
 const bgWidthVal = document.getElementById('bgWidthVal');
@@ -33,113 +35,53 @@ const tmWidthVal = document.getElementById('tmWidthVal');
 const bgShadeVal = document.getElementById('bgShadeVal');
 const fgColorHex = document.getElementById('fgColorHex');
 
+// Точные пипеткой снятые цвета с оригинального логотипа Onda Andar (#201E1F и ~36% серого текста)
 const defaultState = {
-  preset: 'none',
+  canvasBg: '#201E1F',
+  transparentBg: false,
   fontBold: 100,
   bgWidth: 100,
-  bottomWidth: 100,
+  bottomWidth: 92,
   tmWidth: 90,
   showTm: true,
-  bgShade: 28,
+  bgShade: 36,
   fgColor: '#FFFFFF'
 };
 
 let state = { ...defaultState };
+let activePreset = 'none';
 let rawCustomImg = null;
 
-// Загружаем настоящий файл onda.png из корневой папки сайта
-const ondaSkullImg = new Image();
-ondaSkullImg.onload = () => {
-  if (state.preset === 'skull' && !rawCustomImg) {
-    renderLogo(canvas, 1000);
-  }
+// Загружаем оригинальный PNG черепа Onda Andar
+const skullImg = new Image();
+skullImg.onload = () => {
+  if (activePreset === 'skull' && !rawCustomImg) renderLogo(canvas, 1000);
 };
-ondaSkullImg.src = 'onda.png';
+skullImg.src = 'onda.png';
 
-function createInsectCanvas() {
-  const c = document.createElement('canvas');
-  c.width = 500;
-  c.height = 320;
-  const g = c.getContext('2d');
+// Силуэт кузнечика / палочника
+const insectSVG = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 115 95 L 42 74" stroke-width="5"/>
+    <path d="M 118 98 L 48 88" stroke-width="4.5"/>
+    <path d="M 112 97 L 136 105 L 222 146" stroke-width="11"/>
+    <path d="M 222 146 Q 315 162 415 170" stroke-width="14"/>
+    <ellipse cx="325" cy="159" rx="75" ry="9" transform="rotate(8 325 159)" fill="#FFFFFF" stroke="none"/>
+    <path d="M 155 115 L 122 152 L 94 218" stroke-width="6"/>
+    <path d="M 218 145 L 195 190 L 182 252" stroke-width="6"/>
+    <path d="M 235 148 L 258 188 L 252 246" stroke-width="5.5"/>
+    <path d="M 268 152 L 348 64 L 386 205 L 402 222" stroke-width="7"/>
+    <path d="M 285 155 L 330 92 L 352 214" stroke-width="5.5"/>
+  </g>
+</svg>
+`;
 
-  g.strokeStyle = '#FFFFFF';
-  g.fillStyle = '#FFFFFF';
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-
-  g.lineWidth = 5;
-  g.beginPath();
-  g.moveTo(115, 95);
-  g.lineTo(42, 74);
-  g.stroke();
-
-  g.lineWidth = 4.5;
-  g.beginPath();
-  g.moveTo(118, 98);
-  g.lineTo(48, 88);
-  g.stroke();
-
-  g.lineWidth = 11;
-  g.beginPath();
-  g.moveTo(112, 97);
-  g.lineTo(136, 105);
-  g.lineTo(222, 146);
-  g.stroke();
-
-  g.lineWidth = 14;
-  g.beginPath();
-  g.moveTo(222, 146);
-  g.quadraticCurveTo(315, 162, 415, 170);
-  g.stroke();
-
-  g.save();
-  g.translate(325, 159);
-  g.rotate((8 * Math.PI) / 180);
-  g.beginPath();
-  g.ellipse(0, 0, 75, 9, 0, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-
-  g.lineWidth = 6;
-  g.beginPath();
-  g.moveTo(155, 115);
-  g.lineTo(122, 152);
-  g.lineTo(94, 218);
-  g.stroke();
-
-  g.lineWidth = 6;
-  g.beginPath();
-  g.moveTo(218, 145);
-  g.lineTo(195, 190);
-  g.lineTo(182, 252);
-  g.stroke();
-
-  g.lineWidth = 5.5;
-  g.beginPath();
-  g.moveTo(235, 148);
-  g.lineTo(258, 188);
-  g.lineTo(252, 246);
-  g.stroke();
-
-  g.lineWidth = 7;
-  g.beginPath();
-  g.moveTo(268, 152);
-  g.lineTo(348, 64);
-  g.lineTo(386, 205);
-  g.lineTo(402, 222);
-  g.stroke();
-
-  g.lineWidth = 5.5;
-  g.beginPath();
-  g.moveTo(285, 155);
-  g.lineTo(330, 92);
-  g.lineTo(352, 214);
-  g.stroke();
-
-  return c;
-}
-
-const insectCanvas = createInsectCanvas();
+const insectImg = new Image();
+insectImg.onload = () => {
+  if (activePreset === 'insect' && !rawCustomImg) renderLogo(canvas, 1000);
+};
+insectImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(insectSVG);
 
 function hexToRgb(hex) {
   const cleanHex = hex.replace('#', '');
@@ -151,53 +93,51 @@ function hexToRgb(hex) {
   };
 }
 
-function createTintedSilhouette(source, hexColor) {
+function createTintedSilhouette(img, hexColor) {
   const offCanvas = document.createElement('canvas');
-  offCanvas.width = source.naturalWidth || source.width || 500;
-  offCanvas.height = source.naturalHeight || source.height || 420;
+  const w = img.naturalWidth || img.width || 500;
+  const h = img.naturalHeight || img.height || 500;
+  offCanvas.width = w;
+  offCanvas.height = h;
   const offCtx = offCanvas.getContext('2d');
 
-  offCtx.drawImage(source, 0, 0, offCanvas.width, offCanvas.height);
-  const imageData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-  const data = imageData.data;
-  const { r, g, b } = hexToRgb(hexColor);
+  offCtx.drawImage(img, 0, 0, w, h);
+  try {
+    const imageData = offCtx.getImageData(0, 0, w, h);
+    const data = imageData.data;
+    const { r, g, b } = hexToRgb(hexColor);
 
-  for (let i = 0; i < data.length; i += 4) {
-    if (data[i + 3] > 15) {
-      data[i] = r;
-      data[i + 1] = g;
-      data[i + 2] = b;
-    } else {
-      data[i + 3] = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 15) {
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+      } else {
+        data[i + 3] = 0;
+      }
     }
+    offCtx.putImageData(imageData, 0, 0);
+  } catch (e) {
+    offCtx.globalCompositeOperation = 'source-in';
+    offCtx.fillStyle = hexColor;
+    offCtx.fillRect(0, 0, w, h);
   }
-
-  offCtx.putImageData(imageData, 0, 0);
   return offCanvas;
 }
 
-function drawBoldText(ctx, text, x, y, fontSize, fillStyle, boldPercent, maxWidth) {
-  ctx.fillStyle = fillStyle;
-  if (maxWidth !== undefined) {
-    ctx.fillText(text, x, y, maxWidth);
-  } else {
-    ctx.fillText(text, x, y);
-  }
-
-  if (boldPercent > 100) {
-    const extraStroke = ((boldPercent - 100) / 100) * fontSize * 0.085;
+function drawExtraBoldText(ctx, text, x, y, strokeWidth, fillColor) {
+  if (strokeWidth > 0) {
     ctx.save();
-    ctx.strokeStyle = fillStyle;
-    ctx.lineWidth = extraStroke;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.miterLimit = 2;
-    if (maxWidth !== undefined) {
-      ctx.strokeText(text, x, y, maxWidth);
-    } else {
-      ctx.strokeText(text, x, y);
-    }
+    ctx.strokeStyle = fillColor;
+    ctx.lineWidth = strokeWidth;
+    ctx.strokeText(text, x, y);
     ctx.restore();
   }
+  ctx.fillStyle = fillColor;
+  ctx.fillText(text, x, y);
 }
 
 function renderLogo(targetCanvas, size) {
@@ -205,13 +145,19 @@ function renderLogo(targetCanvas, size) {
   targetCanvas.width = size;
   targetCanvas.height = size;
 
-  const fontStack = "'Arial Black', Impact, sans-serif";
+  const fontStack = "'Arial Black', Impact, 'Helvetica Neue', sans-serif";
   const topAreaHeight = size * 0.775;
   const bottomAreaHeight = size - topAreaHeight;
+  const boldFactor = (state.fontBold - 100) / 100;
 
-  c.fillStyle = '#111111';
-  c.fillRect(0, 0, size, size);
+  // 1. Единый сплошной цвет фона по всему квадрату (без разделения на 2 оттенка)
+  c.clearRect(0, 0, size, size);
+  if (!state.transparentBg) {
+    c.fillStyle = state.canvasBg;
+    c.fillRect(0, 0, size, size);
+  }
 
+  // 2. Верхняя зона с диагональным текстом
   c.save();
   c.beginPath();
   c.rect(0, 0, size, topAreaHeight);
@@ -228,7 +174,9 @@ function renderLogo(targetCanvas, size) {
 
     const bgFontSize = Math.round(size * 0.088);
     const greyVal = Math.round((state.bgShade / 100) * 255);
-    const bgColor = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
+    const bgFill = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
+    const bgStroke = bgFontSize * 0.065 * boldFactor;
+
     c.font = `900 ${bgFontSize}px ${fontStack}`;
     c.textBaseline = 'middle';
 
@@ -238,18 +186,19 @@ function renderLogo(targetCanvas, size) {
 
     for (let y = -span; y <= span; y += lineHeight) {
       const offset = (Math.round(y / lineHeight) % 2) * (bgFontSize * 1.4);
-      drawBoldText(c, repeatedLine, -span + offset, y, bgFontSize, bgColor, state.fontBold);
+      drawExtraBoldText(c, repeatedLine, -span + offset, y, bgStroke, bgFill);
     }
     c.restore();
   }
 
+  // 3. Центральный силуэт (если выбран или загружен)
   let baseImg = null;
   if (rawCustomImg) {
     baseImg = rawCustomImg;
-  } else if (state.preset === 'skull' && ondaSkullImg.complete && ondaSkullImg.naturalWidth > 0) {
-    baseImg = ondaSkullImg;
-  } else if (state.preset === 'insect') {
-    baseImg = insectCanvas;
+  } else if (activePreset === 'skull') {
+    baseImg = skullImg;
+  } else if (activePreset === 'insect') {
+    baseImg = insectImg;
   }
 
   if (baseImg && (baseImg.width > 0 || baseImg.naturalWidth > 0)) {
@@ -257,8 +206,8 @@ function renderLogo(targetCanvas, size) {
     const srcW = tintedSilhouette.width;
     const srcH = tintedSilhouette.height;
 
-    const maxBoxW = size * 0.84;
-    const maxBoxH = topAreaHeight * 0.86;
+    const maxBoxW = size * 0.78;
+    const maxBoxH = topAreaHeight * 0.84;
     const scale = Math.min(maxBoxW / srcW, maxBoxH / srcH);
 
     const drawW = srcW * scale;
@@ -267,28 +216,28 @@ function renderLogo(targetCanvas, size) {
     const drawY = (topAreaHeight - drawH) / 2 + size * 0.02;
 
     c.save();
-    c.filter = `blur(${Math.max(0.5, size * 0.0008)}px)`;
+    c.filter = `blur(${Math.max(0.4, size * 0.0006)}px)`;
     c.drawImage(tintedSilhouette, drawX, drawY, drawW, drawH);
     c.restore();
   }
 
+  // 4. Значок TM в правом верхнем углу
   if (state.showTm) {
     c.save();
     const tmSize = Math.round(size * 0.068);
+    const tmStroke = tmSize * 0.075 * boldFactor;
     c.translate(size * 0.96, size * 0.032);
     c.scale(state.tmWidth / 100, 1);
     c.font = `900 ${tmSize}px ${fontStack}`;
     c.textAlign = 'right';
     c.textBaseline = 'top';
-    drawBoldText(c, 'TM', 0, 0, tmSize, state.fgColor, state.fontBold);
+    drawExtraBoldText(c, 'TM', 0, 0, tmStroke, state.fgColor);
     c.restore();
   }
 
   c.restore();
 
-  c.fillStyle = '#0D0D0D';
-  c.fillRect(0, topAreaHeight, size, bottomAreaHeight);
-
+  // 5. Главный текст снизу (на том же едином фоне без второй заливки)
   const bottomText = (bottomTextInput.value || '').toUpperCase().trim();
   if (bottomText) {
     c.save();
@@ -299,31 +248,55 @@ function renderLogo(targetCanvas, size) {
     const measuredWidth = c.measureText(bottomText).width;
     const desiredScaleX = state.bottomWidth / 100;
 
-    let finalScaleX = desiredScaleX;
     if (measuredWidth * desiredScaleX > targetWidth) {
       bottomFontSize = Math.floor(bottomFontSize * (targetWidth / (measuredWidth * desiredScaleX)));
     }
 
-    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.54);
-    c.scale(finalScaleX, 1.06);
+    const bottomStroke = bottomFontSize * 0.07 * boldFactor;
+
+    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.52);
+    c.scale(desiredScaleX, 1.06);
 
     c.font = `900 ${bottomFontSize}px ${fontStack}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.filter = `blur(${Math.max(0.4, size * 0.0006)}px)`;
-    drawBoldText(c, bottomText, 0, 0, bottomFontSize, state.fgColor, state.fontBold);
+    drawExtraBoldText(c, bottomText, 0, 0, bottomStroke, state.fgColor);
     c.restore();
   }
 }
 
 function updatePresetButtons() {
   presetBtns.forEach((btn) => {
-    const isActive = !rawCustomImg && btn.dataset.preset === state.preset;
-    btn.classList.toggle('active', isActive);
+    const isMatch = !rawCustomImg && btn.dataset.preset === activePreset;
+    btn.classList.toggle('active', isMatch);
   });
 }
 
+presetBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activePreset = btn.dataset.preset;
+    rawCustomImg = null;
+    customImageInput.value = '';
+    fileLabel.textContent = 'ЗАГРУЗИТЬ СВОЙ PNG НА ПРОЗРАЧНОМ ФОНЕ';
+    resetImageBtn.hidden = true;
+    updatePresetButtons();
+    renderLogo(canvas, 1000);
+  });
+});
+
 function syncControlsFromState() {
+  canvasBgPicker.value = state.canvasBg;
+  canvasBgHex.textContent = state.transparentBg ? 'ПРОЗРАЧНЫЙ' : state.canvasBg.toUpperCase();
+  transparentBgCheckbox.checked = state.transparentBg;
+
+  bgSwatches.forEach((btn) => {
+    btn.classList.toggle(
+      'active',
+      !state.transparentBg && btn.dataset.color.toUpperCase() === state.canvasBg.toUpperCase()
+    );
+  });
+
   fontBoldSlider.value = state.fontBold;
   fontBoldVal.textContent = `${state.fontBold}%`;
 
@@ -344,51 +317,13 @@ function syncControlsFromState() {
   fgColorPicker.value = state.fgColor;
   fgColorHex.textContent = state.fgColor.toUpperCase();
 
-  swatches.forEach((btn) => {
+  fgSwatches.forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.color.toUpperCase() === state.fgColor.toUpperCase());
-  });
-
-  updatePresetButtons();
-}
-
-if (copyEmailBtn) {
-  copyEmailBtn.addEventListener('click', () => {
-    const email = copyEmailBtn.dataset.email;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(email);
-    } else {
-      const tempInput = document.createElement('input');
-      tempInput.value = email;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-    }
-
-    copyEmailBtn.classList.add('copied');
-    copyBadge.textContent = 'СКОПИРОВАНО ✓';
-    setTimeout(() => {
-      copyEmailBtn.classList.remove('copied');
-      copyBadge.textContent = 'КОПИРОВАТЬ';
-    }, 2000);
   });
 }
 
 bgTextInput.addEventListener('input', () => renderLogo(canvas, 1000));
 bottomTextInput.addEventListener('input', () => renderLogo(canvas, 1000));
-
-presetBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    rawCustomImg = null;
-    customImageInput.value = '';
-    fileLabel.textContent = 'ЗАГРУЗИТЬ СВОЙ PNG НА ПРОЗРАЧНОМ ФОНЕ';
-    resetImageBtn.hidden = true;
-
-    state.preset = btn.dataset.preset;
-    updatePresetButtons();
-    renderLogo(canvas, 1000);
-  });
-});
 
 customImageInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
@@ -437,6 +372,28 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !advancedModal.hidden) closeModal();
 });
 
+bgSwatches.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.canvasBg = btn.dataset.color;
+    state.transparentBg = false;
+    syncControlsFromState();
+    renderLogo(canvas, 1000);
+  });
+});
+
+canvasBgPicker.addEventListener('input', (e) => {
+  state.canvasBg = e.target.value.toUpperCase();
+  state.transparentBg = false;
+  syncControlsFromState();
+  renderLogo(canvas, 1000);
+});
+
+transparentBgCheckbox.addEventListener('change', (e) => {
+  state.transparentBg = e.target.checked;
+  syncControlsFromState();
+  renderLogo(canvas, 1000);
+});
+
 fontBoldSlider.addEventListener('input', (e) => {
   state.fontBold = parseInt(e.target.value, 10);
   fontBoldVal.textContent = `${state.fontBold}%`;
@@ -472,7 +429,7 @@ bgShadeSlider.addEventListener('input', (e) => {
   renderLogo(canvas, 1000);
 });
 
-swatches.forEach((btn) => {
+fgSwatches.forEach((btn) => {
   btn.addEventListener('click', () => {
     state.fgColor = btn.dataset.color;
     syncControlsFromState();
@@ -487,8 +444,7 @@ fgColorPicker.addEventListener('input', (e) => {
 });
 
 resetAdvancedBtn.addEventListener('click', () => {
-  const currentPreset = state.preset;
-  state = { ...defaultState, preset: currentPreset };
+  state = { ...defaultState };
   syncControlsFromState();
   renderLogo(canvas, 1000);
 });
@@ -510,4 +466,5 @@ downloadBtn.addEventListener('click', () => {
 });
 
 syncControlsFromState();
+updatePresetButtons();
 renderLogo(canvas, 1000);
