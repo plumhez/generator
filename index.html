@@ -4,10 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ONDA ANDAR — ГЕНЕРАТОР ЛОГОТИПОВ™</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <style>
+    @font-face {
+      font-family: 'CustomOndaFont';
+      src: url('impact2.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div class="page-wrapper">
@@ -161,41 +167,41 @@
           <div class="slider-row">
             <div class="slider-top">
               <span>Жирность (насыщенность букв)</span>
-              <span class="val-badge" id="fontBoldVal">115%</span>
+              <span class="val-badge" id="fontBoldVal">100%</span>
             </div>
-            <input type="range" id="fontBoldSlider" min="100" max="240" value="115">
+            <input type="range" id="fontBoldSlider" min="100" max="240" value="100">
           </div>
 
           <div class="slider-row">
             <div class="slider-top">
               <span>Ширина текста на фоне</span>
-              <span class="val-badge" id="bgWidthVal">105%</span>
+              <span class="val-badge" id="bgWidthVal">100%</span>
             </div>
-            <input type="range" id="bgWidthSlider" min="60" max="140" value="105">
+            <input type="range" id="bgWidthSlider" min="60" max="150" value="100">
           </div>
 
           <div class="slider-row">
             <div class="slider-top">
-              <span>Ширина текста снизу</span>
-              <span class="val-badge" id="bottomWidthVal">102%</span>
+              <span>Ширина текста снизу (честный масштаб)</span>
+              <span class="val-badge" id="bottomWidthVal">100%</span>
             </div>
-            <input type="range" id="bottomWidthSlider" min="55" max="145" value="102">
+            <input type="range" id="bottomWidthSlider" min="55" max="155" value="100">
           </div>
 
           <div class="slider-row">
             <div class="slider-top">
               <span>Ширина значка TM в углу</span>
-              <span class="val-badge" id="tmWidthVal">95%</span>
+              <span class="val-badge" id="tmWidthVal">100%</span>
             </div>
-            <input type="range" id="tmWidthSlider" min="55" max="135" value="95">
+            <input type="range" id="tmWidthSlider" min="55" max="140" value="100">
           </div>
 
           <div class="slider-row">
             <div class="slider-top">
               <span>Винтажное сглаживание (эффект печати)</span>
-              <span class="val-badge" id="vintageBlurVal">35%</span>
+              <span class="val-badge" id="vintageBlurVal">25%</span>
             </div>
-            <input type="range" id="vintageBlurSlider" min="0" max="100" value="35">
+            <input type="range" id="vintageBlurSlider" min="0" max="100" value="25">
           </div>
 
           <label class="toggle-row">
@@ -244,6 +250,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>
