@@ -43,8 +43,8 @@ const defaultState = {
   transparentBg: false,
   fontBold: 100,
   bgWidth: 100,
-  bottomWidth: 148,
-  tmWidth: 115,
+  bottomWidth: 100,
+  tmWidth: 100,
   vintageBlur: 25,
   showTm: true,
   bgShade: 38,
@@ -56,6 +56,7 @@ let activePreset = 'none';
 let rawCustomImg = null;
 let loadedFontName = null;
 
+// Пробуем загрузить файл шрифта с учётом возможного регистра имени файла на GitHub Pages
 async function initCustomFont() {
   const candidates = ['./impact2.ttf', './Impact2.ttf', './IMPACT2.TTF'];
   for (const url of candidates) {
@@ -70,11 +71,11 @@ async function initCustomFont() {
       renderLogo(canvas, 1000);
       return;
     } catch (err) {
-      // пробуем следующий вариант
+      // пробуем следующий вариант регистра
     }
   }
   if (fontStatusCaption) {
-    fontStatusCaption.textContent = 'ПРЕДПРОСМОТР // ФОРМАТ 1:1 // ШРИФТ: СИСТЕМНЫЙ';
+    fontStatusCaption.textContent = 'ПРЕДПРОСМОТР // ФОРМАТ 1:1 // ВНИМАНИЕ: IMPACT2.TTF НЕ НАЙДЕН В КОРНЕ';
   }
   renderLogo(canvas, 1000);
 }
@@ -174,26 +175,22 @@ function renderLogo(targetCanvas, size) {
     ? `'${loadedFontName}', Impact, 'Arial Black', sans-serif`
     : `'CustomOndaFont', Impact, 'Arial Black', sans-serif`;
 
-  // Аккуратный внутренний отступ (обводка цветом фона по краям, как на оригинале)
-  const pad = Math.round(size * 0.042);
-  const innerSize = size - pad * 2;
-  const topAreaHeight = innerSize * 0.785;
-  const bottomAreaHeight = innerSize - topAreaHeight;
-
+  const topAreaHeight = size * 0.77;
+  const bottomAreaHeight = size - topAreaHeight;
   const boldFactor = (state.fontBold - 100) / 100;
   const blurPx = (state.vintageBlur / 100) * (size * 0.002);
 
-  // 1. Единый сплошной фон по всему квадрату
+  // 1. Единый сплошной фон
   c.clearRect(0, 0, size, size);
   if (!state.transparentBg) {
     c.fillStyle = state.canvasBg;
     c.fillRect(0, 0, size, size);
   }
 
-  // 2. Верхняя зона с диагональным текстом (обрезается с отступом pad, создавая рамку цвета фона)
+  // 2. Верхняя зона с диагональным текстом
   c.save();
   c.beginPath();
-  c.rect(pad, pad, innerSize, topAreaHeight);
+  c.rect(0, 0, size, topAreaHeight);
   c.clip();
 
   const rawBgText = (bgTextInput.value || ' ').toUpperCase();
@@ -201,11 +198,11 @@ function renderLogo(targetCanvas, size) {
 
   if (bgPhrase) {
     c.save();
-    c.translate(pad + innerSize / 2, pad + topAreaHeight / 2);
+    c.translate(size / 2, topAreaHeight / 2);
     c.rotate((-31 * Math.PI) / 180);
     c.scale(state.bgWidth / 100, 1);
 
-    const bgFontSize = Math.round(innerSize * 0.115);
+    const bgFontSize = Math.round(size * 0.11);
     const greyVal = Math.round((state.bgShade / 100) * 255);
     const bgFill = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
     const bgStroke = bgFontSize * 0.045 * boldFactor;
@@ -218,7 +215,7 @@ function renderLogo(targetCanvas, size) {
 
     const repeatedLine = bgPhrase.repeat(14);
     const lineHeight = bgFontSize * 0.96;
-    const span = innerSize * 1.8;
+    const span = size * 1.8;
 
     for (let y = -span; y <= span; y += lineHeight) {
       const offset = (Math.round(y / lineHeight) % 2) * (bgFontSize * 1.45);
@@ -242,14 +239,14 @@ function renderLogo(targetCanvas, size) {
     const srcW = tintedSilhouette.width;
     const srcH = tintedSilhouette.height;
 
-    const maxBoxW = innerSize * 0.84;
-    const maxBoxH = topAreaHeight * 0.88;
+    const maxBoxW = size * 0.80;
+    const maxBoxH = topAreaHeight * 0.86;
     const scale = Math.min(maxBoxW / srcW, maxBoxH / srcH);
 
     const drawW = srcW * scale;
     const drawH = srcH * scale;
-    const drawX = pad + (innerSize - drawW) / 2;
-    const drawY = pad + (topAreaHeight - drawH) / 2 + innerSize * 0.015;
+    const drawX = (size - drawW) / 2;
+    const drawY = (topAreaHeight - drawH) / 2 + size * 0.015;
 
     c.save();
     if (blurPx > 0) {
@@ -259,12 +256,12 @@ function renderLogo(targetCanvas, size) {
     c.restore();
   }
 
-  // 4. Значок TM в правом верхнем углу внутри обводки
+  // 4. Значок TM в правом верхнем углу
   if (state.showTm) {
     c.save();
-    const tmSize = Math.round(innerSize * 0.085);
+    const tmSize = Math.round(size * 0.085);
     const tmStroke = tmSize * 0.05 * boldFactor;
-    c.translate(pad + innerSize * 0.985, pad + innerSize * 0.012);
+    c.translate(size * 0.96, size * 0.028);
     c.scale(state.tmWidth / 100, 1);
     c.font = `${tmSize}px ${fontStack}`;
     c.textAlign = 'right';
@@ -278,12 +275,12 @@ function renderLogo(targetCanvas, size) {
 
   c.restore();
 
-  // 5. Главный текст снизу — растянутый по ширине от левого края обводки до правого
+  // 5. Главный текст снизу
   const bottomText = (bottomTextInput.value || '').toUpperCase().trim();
   if (bottomText) {
     c.save();
-    const maxWidth = innerSize;
-    let bottomFontSize = Math.round(bottomAreaHeight * 0.84);
+    const maxWidth = size * 0.92;
+    let bottomFontSize = Math.round(bottomAreaHeight * 0.86);
     const userScaleX = state.bottomWidth / 100;
 
     c.font = `${bottomFontSize}px ${fontStack}`;
@@ -295,7 +292,7 @@ function renderLogo(targetCanvas, size) {
 
     const bottomStroke = bottomFontSize * 0.048 * boldFactor;
 
-    c.translate(size / 2, pad + topAreaHeight + bottomAreaHeight * 0.56);
+    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.52);
     c.scale(userScaleX, 1);
 
     c.font = `${bottomFontSize}px ${fontStack}`;
