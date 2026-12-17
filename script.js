@@ -7,6 +7,7 @@ const qualitySelect = document.getElementById('qualitySelect');
 const downloadBtn = document.getElementById('downloadBtn');
 const canvas = document.getElementById('logoCanvas');
 const presetBtns = document.querySelectorAll('.preset-btn');
+const fontStatusCaption = document.getElementById('fontStatusCaption');
 
 const openModalBtn = document.getElementById('openModalBtn');
 const closeModalBtn = document.getElementById('closeModalBtn');
@@ -37,15 +38,14 @@ const vintageBlurVal = document.getElementById('vintageBlurVal');
 const bgShadeVal = document.getElementById('bgShadeVal');
 const fgColorHex = document.getElementById('fgColorHex');
 
-// Настройки по умолчанию максимально близкие к оригинальному принту Onda Andar
 const defaultState = {
   canvasBg: '#201E1F',
   transparentBg: false,
-  fontBold: 115,
-  bgWidth: 105,
-  bottomWidth: 102,
-  tmWidth: 95,
-  vintageBlur: 35,
+  fontBold: 100,
+  bgWidth: 100,
+  bottomWidth: 100,
+  tmWidth: 100,
+  vintageBlur: 25,
   showTm: true,
   bgShade: 38,
   fgColor: '#FFFFFF'
@@ -54,15 +54,38 @@ const defaultState = {
 let state = { ...defaultState };
 let activePreset = 'none';
 let rawCustomImg = null;
+let loadedFontName = null;
 
-// Оригинальный PNG черепа Onda Andar
+// Пробуем загрузить файл шрифта с учётом возможного регистра имени файла на GitHub Pages
+async function initCustomFont() {
+  const candidates = ['./impact2.ttf', './Impact2.ttf', './IMPACT2.TTF'];
+  for (const url of candidates) {
+    try {
+      const face = new FontFace('CustomOndaFont', `url('${url}')`);
+      const loaded = await face.load();
+      document.fonts.add(loaded);
+      loadedFontName = 'CustomOndaFont';
+      if (fontStatusCaption) {
+        fontStatusCaption.textContent = 'ПРЕДПРОСМОТР // ФОРМАТ 1:1 // ШРИФТ: IMPACT2.TTF';
+      }
+      renderLogo(canvas, 1000);
+      return;
+    } catch (err) {
+      // пробуем следующий вариант регистра
+    }
+  }
+  if (fontStatusCaption) {
+    fontStatusCaption.textContent = 'ПРЕДПРОСМОТР // ФОРМАТ 1:1 // ВНИМАНИЕ: IMPACT2.TTF НЕ НАЙДЕН В КОРНЕ';
+  }
+  renderLogo(canvas, 1000);
+}
+
 const skullImg = new Image();
 skullImg.onload = () => {
   if (activePreset === 'skull' && !rawCustomImg) renderLogo(canvas, 1000);
 };
 skullImg.src = 'onda.png';
 
-// Силуэт кузнечика / палочника
 const insectSVG = `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
   <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
@@ -148,51 +171,50 @@ function renderLogo(targetCanvas, size) {
   targetCanvas.width = size;
   targetCanvas.height = size;
 
-  // Высокий сжатый гротеск Impact / Anton — точный шрифт как на оригинале Onda Andar
-  const fontStack = "Impact, 'Anton', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif";
-  const topAreaHeight = size * 0.765;
+  const fontStack = loadedFontName
+    ? `'${loadedFontName}', Impact, 'Arial Black', sans-serif`
+    : `'CustomOndaFont', Impact, 'Arial Black', sans-serif`;
+
+  const topAreaHeight = size * 0.77;
   const bottomAreaHeight = size - topAreaHeight;
   const boldFactor = (state.fontBold - 100) / 100;
-  const blurPx = (state.vintageBlur / 100) * (size * 0.0022);
+  const blurPx = (state.vintageBlur / 100) * (size * 0.002);
 
-  // 1. Единый сплошной фон (или прозрачный)
+  // 1. Единый сплошной фон
   c.clearRect(0, 0, size, size);
   if (!state.transparentBg) {
     c.fillStyle = state.canvasBg;
     c.fillRect(0, 0, size, size);
   }
 
-  // 2. Верхняя зона с плотным диагональным паттерном под углом -33°
+  // 2. Верхняя зона с диагональным текстом
   c.save();
   c.beginPath();
   c.rect(0, 0, size, topAreaHeight);
   c.clip();
 
   const rawBgText = (bgTextInput.value || ' ').toUpperCase();
-  const bgPhrase = rawBgText.trim() ? `${rawBgText.trim()}  ` : '';
+  const bgPhrase = rawBgText.trim() ? `${rawBgText.trim()}   ` : '';
 
   if (bgPhrase) {
     c.save();
     c.translate(size / 2, topAreaHeight / 2);
-    c.rotate((-33 * Math.PI) / 180);
-    c.scale(state.bgWidth / 100, 1.06);
+    c.rotate((-31 * Math.PI) / 180);
+    c.scale(state.bgWidth / 100, 1);
 
-    const bgFontSize = Math.round(size * 0.115);
+    const bgFontSize = Math.round(size * 0.11);
     const greyVal = Math.round((state.bgShade / 100) * 255);
     const bgFill = `rgb(${greyVal}, ${greyVal}, ${greyVal})`;
     const bgStroke = bgFontSize * 0.045 * boldFactor;
 
-    c.font = `400 ${bgFontSize}px ${fontStack}`;
-    if ('letterSpacing' in c) {
-      c.letterSpacing = `${-bgFontSize * 0.025}px`;
-    }
+    c.font = `${bgFontSize}px ${fontStack}`;
     c.textBaseline = 'middle';
     if (blurPx > 0) {
       c.filter = `blur(${blurPx * 0.85}px)`;
     }
 
     const repeatedLine = bgPhrase.repeat(14);
-    const lineHeight = bgFontSize * 0.94;
+    const lineHeight = bgFontSize * 0.96;
     const span = size * 1.8;
 
     for (let y = -span; y <= span; y += lineHeight) {
@@ -202,7 +224,7 @@ function renderLogo(targetCanvas, size) {
     c.restore();
   }
 
-  // 3. Центральный силуэт (если выбран или загружен)
+  // 3. Центральный силуэт
   let baseImg = null;
   if (rawCustomImg) {
     baseImg = rawCustomImg;
@@ -234,17 +256,14 @@ function renderLogo(targetCanvas, size) {
     c.restore();
   }
 
-  // 4. Значок TM в правом верхнем углу шрифтом Impact
+  // 4. Значок TM в правом верхнем углу
   if (state.showTm) {
     c.save();
-    const tmSize = Math.round(size * 0.088);
+    const tmSize = Math.round(size * 0.085);
     const tmStroke = tmSize * 0.05 * boldFactor;
     c.translate(size * 0.96, size * 0.028);
-    c.scale(state.tmWidth / 100, 1.05);
-    c.font = `400 ${tmSize}px ${fontStack}`;
-    if ('letterSpacing' in c) {
-      c.letterSpacing = `${-tmSize * 0.02}px`;
-    }
+    c.scale(state.tmWidth / 100, 1);
+    c.font = `${tmSize}px ${fontStack}`;
     c.textAlign = 'right';
     c.textBaseline = 'top';
     if (blurPx > 0) {
@@ -256,37 +275,27 @@ function renderLogo(targetCanvas, size) {
 
   c.restore();
 
-  // 5. Главный текст снизу монолитным блоком на всю ширину
+  // 5. Главный текст снизу
   const bottomText = (bottomTextInput.value || '').toUpperCase().trim();
   if (bottomText) {
     c.save();
-    const targetWidth = size * 0.93;
-    let bottomFontSize = Math.round(bottomAreaHeight * 0.92);
+    const maxWidth = size * 0.92;
+    let bottomFontSize = Math.round(bottomAreaHeight * 0.86);
+    const userScaleX = state.bottomWidth / 100;
 
-    c.font = `400 ${bottomFontSize}px ${fontStack}`;
-    if ('letterSpacing' in c) {
-      c.letterSpacing = `${-bottomFontSize * 0.02}px`;
-    }
+    c.font = `${bottomFontSize}px ${fontStack}`;
+    const measuredWidth = c.measureText(bottomText).width * userScaleX;
 
-    const measuredWidth = c.measureText(bottomText).width;
-    const desiredScaleX = state.bottomWidth / 100;
-
-    // Автоподгон ширины слова под плашку, чтобы буквы стояли плотно от края до края
-    let finalScaleX = desiredScaleX;
-    if (measuredWidth > 0) {
-      const autoFitScale = targetWidth / measuredWidth;
-      finalScaleX = autoFitScale * (state.bottomWidth / 100);
+    if (measuredWidth > maxWidth) {
+      bottomFontSize = Math.floor(bottomFontSize * (maxWidth / measuredWidth));
     }
 
     const bottomStroke = bottomFontSize * 0.048 * boldFactor;
 
-    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.51);
-    c.scale(finalScaleX, 1.05);
+    c.translate(size / 2, topAreaHeight + bottomAreaHeight * 0.52);
+    c.scale(userScaleX, 1);
 
-    c.font = `400 ${bottomFontSize}px ${fontStack}`;
-    if ('letterSpacing' in c) {
-      c.letterSpacing = `${-bottomFontSize * 0.02}px`;
-    }
+    c.font = `${bottomFontSize}px ${fontStack}`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     if (blurPx > 0) {
@@ -507,7 +516,4 @@ downloadBtn.addEventListener('click', () => {
 
 syncControlsFromState();
 updatePresetButtons();
-renderLogo(canvas, 1000);
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => renderLogo(canvas, 1000));
-}
+initCustomFont();
